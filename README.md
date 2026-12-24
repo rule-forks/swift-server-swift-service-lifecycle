@@ -56,11 +56,11 @@ Name the branch `main`: there are no version tags until rule.codes' packages hav
 
 The fork's own tests are in `Fork Tests`: the order of services that are added while the group runs, a group inside a group, a shutdown that crosses into rule.codes' async, a sequence whose base does not answer, and the signals the original's tests leave out.
 
+No rule.codes package depends on this one.
+
 ## What differs from swift-service-lifecycle
 
 - missing `ConcurrencyHelpers.*`: a target inside the original's package that no product offers: a lock and a box with a lock. rule.codes' lock takes its place.
-
-No rule.codes package depends on this one.
 
 ## License
 
