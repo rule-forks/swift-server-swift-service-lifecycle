@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the SwiftServiceLifecycle open source project
 //
@@ -10,11 +10,11 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 
-/// Errors thrown by a service group.
-public struct ServiceGroupError: Error, Hashable, Sendable {
-    /// A struct that represents the possible error codes.
+// Changed by rule-forks from the original. The changes are in the history of this repository.
+
+public struct ServiceGroupError: Swift.Error, Hashable, Sendable {
     public struct Code: Hashable, Sendable, CustomStringConvertible {
         private enum _Code: Hashable, Sendable {
             case alreadyRunning
@@ -28,27 +28,24 @@ public struct ServiceGroupError: Error, Hashable, Sendable {
             self.code = code
         }
 
-        /// A string representation of a service group error.
         public var description: String {
             switch self.code {
             case .alreadyRunning:
                 return "The service group is already running the services."
+
             case .alreadyFinished:
                 return "The service group has already finished running the services."
+
             case .serviceFinishedUnexpectedly:
                 return "A service has finished unexpectedly."
             }
         }
 
-        /// Indicates that the service group is already running.
         public static let alreadyRunning = Code(code: .alreadyRunning)
-        /// Indicates that the service group has already finished running.
         public static let alreadyFinished = Code(code: .alreadyFinished)
-        /// Indicates that a service finished unexpectedly.
         public static let serviceFinishedUnexpectedly = Code(code: .serviceFinishedUnexpectedly)
     }
 
-    /// Internal class that contains the actual error code.
     private final class Backing: Hashable, Sendable {
         let message: String?
         let errorCode: Code
@@ -71,12 +68,8 @@ public struct ServiceGroupError: Error, Hashable, Sendable {
         }
     }
 
-    /// The backing storage of the error.
     private let backing: Backing
 
-    /// The error code.
-    ///
-    /// - Note: This is the only thing used for the `Equatable` and `Hashable` comparisons for instances of `ServiceGroupError`.
     public var errorCode: Code {
         self.backing.errorCode
     }
@@ -85,7 +78,6 @@ public struct ServiceGroupError: Error, Hashable, Sendable {
         self.backing = backing
     }
 
-    /// Indicates that the service group is already running.
     public static func alreadyRunning(file: String = #fileID, line: Int = #line) -> Self {
         Self(
             .init(
@@ -97,7 +89,6 @@ public struct ServiceGroupError: Error, Hashable, Sendable {
         )
     }
 
-    /// Indicates that the service group has already finished running.
     public static func alreadyFinished(file: String = #fileID, line: Int = #line) -> Self {
         Self(
             .init(
@@ -109,7 +100,6 @@ public struct ServiceGroupError: Error, Hashable, Sendable {
         )
     }
 
-    /// Indicates that a service finished unexpectedly even though it indicated it is a long running service.
     public static func serviceFinishedUnexpectedly(
         file: String = #fileID,
         line: Int = #line,
@@ -127,7 +117,6 @@ public struct ServiceGroupError: Error, Hashable, Sendable {
 }
 
 extension ServiceGroupError: CustomStringConvertible {
-    /// A string representation of the service group error.
     public var description: String {
         "ServiceGroupError: errorCode: \(self.backing.errorCode), file: \(self.backing.file), line: \(self.backing.line) \(self.backing.message.flatMap { ", message: \($0)" } ?? "")"
     }

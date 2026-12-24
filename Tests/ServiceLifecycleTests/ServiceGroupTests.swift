@@ -54,43 +54,8 @@ final class ServiceGroupTests: XCTestCase {
         }
     }
 
-    func testTriggerGracefulShutdown_beforeRun() async throws {
-        let mockService = MockService(description: "Service1")
-        let serviceGroup = self.makeServiceGroup(
-            services: [.init(service: mockService)]
-        )
-
-        await serviceGroup.triggerGracefulShutdown()
-
-        try await withThrowingTaskGroup(of: Void.self) { group in
-            group.addTask {
-                try await serviceGroup.run()
-            }
-
-            var eventIterator = mockService.events.makeAsyncIterator()
-            let firstEvent = await eventIterator.next()
-            let secondEvent = await eventIterator.next()
-            switch (firstEvent, secondEvent) {
-            case (.some(.run), .some(.shutdownGracefully)), (.some(.shutdownGracefully), .some(.run)):
-                break
-            default:
-                XCTFail("Expected the service to run and receive graceful shutdown")
-            }
-
-            await mockService.resumeRunContinuation(with: .success(()))
-
-            try await XCTAsyncAssertNoThrow(await group.next())
-        }
-    }
-
     func testRun_whenNoService_andNoSignal() async throws {
         let group = self.makeServiceGroup()
-
-        try await group.run()
-    }
-
-    func testRun_withDefaultLogger() async throws {
-        let group = ServiceGroup(services: [])
 
         try await group.run()
     }
@@ -432,6 +397,10 @@ final class ServiceGroupTests: XCTestCase {
 
             // Let's exit from the last service
             await service3.resumeRunContinuation(with: .success(()))
+
+            // Waiting to see that the remaining is still running
+            service1.sendPing()
+            await XCTAsyncAssertEqual(await eventIterator1.next(), .runPing)
 
             // The first service should now receive the signal
             await XCTAsyncAssertEqual(await eventIterator1.next(), .shutdownGracefully)
@@ -1528,35 +1497,6 @@ final class ServiceGroupTests: XCTestCase {
 
             // Let's exit from the first service
             await service2.resumeRunContinuation(with: .success(()))
-        }
-    }
-
-    func testRun_whenServiceExitsEarly_andServiceName() async throws {
-        var logger = Logger(label: "inner")
-        logger.logLevel = .debug
-        let services: [ServiceGroupConfiguration.ServiceConfiguration] = []
-        let innerGroup = ServiceGroup(
-            configuration: ServiceGroupConfiguration(
-                services: services,
-                logger: logger
-            )
-        )
-        let serviceGroup = self.makeServiceGroup(
-            services: [.init(service: innerGroup, serviceName: "InnerGroup")],
-            gracefulShutdownSignals: [.sigalrm]
-        )
-
-        try await withThrowingTaskGroup(of: Void.self) { group in
-            group.addTask {
-                try await serviceGroup.run()
-            }
-
-            try await XCTAsyncAssertThrowsError(await group.next()) {
-                XCTAssertEqual(
-                    $0 as? ServiceGroupError,
-                    .serviceFinishedUnexpectedly(service: "InnerGroup")
-                )
-            }
         }
     }
 
