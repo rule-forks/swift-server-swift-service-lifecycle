@@ -20,7 +20,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/async", branch: "main"),
         .package(url: "https://github.com/rule-codes/kernel", branch: "main"),
         .package(url: "https://github.com/rule-codes/lock", branch: "main"),
-        .package(url: "https://github.com/rule-forks/apple-swift-log", branch: "main"),
+        .package(url: "https://github.com/rule-forks/swift-log", branch: "main"),
     ],
     targets: [
         .target(
@@ -28,7 +28,7 @@ let package = Package(
             dependencies: [
                 .target(name: "UnixSignals"),
                 .product(name: "Async Shutdown", package: "async"),
-                .product(name: "Logging", package: "apple-swift-log"),
+                .product(name: "Logging", package: "swift-log"),
             ]
         ),
         .target(
@@ -67,7 +67,7 @@ let package = Package(
                 .target(name: "ServiceLifecycleTestKit"),
                 .target(name: "UnixSignals"),
                 .product(name: "Async Shutdown", package: "async"),
-                .product(name: "Logging", package: "apple-swift-log"),
+                .product(name: "Logging", package: "swift-log"),
             ],
             path: "Fork Tests"
         ),

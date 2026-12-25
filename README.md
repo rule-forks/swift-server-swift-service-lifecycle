@@ -15,7 +15,7 @@ Code that is written against the original builds against this one when its manif
 | `UnixSignalsSequence` | `Kernel.Signal.Stream` of rule.codes' kernel. The original uses Dispatch. As there, a signal that was trapped once does not end the process later, and signals that come while nobody reads wait for the reader |
 | `UnixSignal` | The original's thirteen names, with the numbers of `Kernel.Signal.Number` |
 | `ServiceGroup`, `ServiceGroupConfiguration`, `ServiceGroupError`, `Service` | The original's code. `Service.Group` of rule.codes' [service](https://github.com/rule-codes/service) also finishes services in reverse order, but it has other rules: it reports a service that is late as an error, goes on when another service ends during a shutdown, and writes no log |
-| `Logger` in the configuration of a group | The fork [apple-swift-log](https://github.com/rule-forks/apple-swift-log) |
+| `Logger` in the configuration of a group | The fork [swift-log](https://github.com/rule-forks/swift-log) |
 | swift-async-algorithms, which the original uses inside | not used |
 
 ```swift
@@ -31,8 +31,8 @@ Code that is written against the original builds against this one when its manif
 A manifest that also names swift-log names its fork instead, because a `Logger` goes into the group:
 
 ```swift
-.package(url: "https://github.com/rule-forks/apple-swift-log", branch: "main")
-.product(name: "Logging", package: "apple-swift-log")
+.package(url: "https://github.com/rule-forks/swift-log", branch: "main")
+.product(name: "Logging", package: "swift-log")
 ```
 
 On Apple platforms the manifest also declares at least version 27 for each platform it builds for, because this package does:
@@ -41,16 +41,16 @@ On Apple platforms the manifest also declares at least version 27 for each platf
 platforms: [.macOS("27.0"), .iOS("27.0")]
 ```
 
-SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it. Where another dependency still takes one of the two originals, the root package names both forks and also sets mirrors, and SwiftPM fetches the forks in their place. SwiftPM reads an address with `.git` at its end as another one, so there is a line for each form:
+SwiftPM names a package by the last part of its URL, so the `package:` name of the lifecycle products changes, and that of swift-log stays. Where another dependency still takes one of the two originals, the root package names both forks and also sets mirrors, and SwiftPM fetches the forks in their place. SwiftPM reads an address with `.git` at its end as another one, so there is a line for each form:
 
 ```sh
 swift package config set-mirror --original https://github.com/swift-server/swift-service-lifecycle --mirror https://github.com/rule-forks/swift-server-swift-service-lifecycle
 swift package config set-mirror --original https://github.com/swift-server/swift-service-lifecycle.git --mirror https://github.com/rule-forks/swift-server-swift-service-lifecycle
-swift package config set-mirror --original https://github.com/apple/swift-log --mirror https://github.com/rule-forks/apple-swift-log
-swift package config set-mirror --original https://github.com/apple/swift-log.git --mirror https://github.com/rule-forks/apple-swift-log
+swift package config set-mirror --original https://github.com/apple/swift-log --mirror https://github.com/rule-forks/swift-log
+swift package config set-mirror --original https://github.com/apple/swift-log.git --mirror https://github.com/rule-forks/swift-log
 ```
 
-A dependency that names a version of an original then takes the fork's `main` as well, because the root package names that branch. A scratch package on Linux with Swift 6.4.4 that also takes Hummingbird 2 proved these lines on 24 December 2026: with the mirrors its server builds, answers a request and finishes in order at SIGTERM, and without them SwiftPM refuses two packages with the same modules.
+A dependency that names a version of an original then takes the fork's `main` as well, because the root package names that branch. A scratch package on Linux with Swift 6.4.4 that also takes Hummingbird 2 proved these lines on 25 December 2026: with the mirrors its server builds, answers a request and finishes in order at SIGTERM. Without them SwiftPM gave no answer: it was still planning the build when it was stopped, so set them.
 
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27. The code for Windows is not checked here. There are no traits.
 
