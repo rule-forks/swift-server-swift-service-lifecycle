@@ -52,6 +52,8 @@ swift package config set-mirror --original https://github.com/apple/swift-log.gi
 
 A dependency that names a version of an original then takes the fork's `main` as well, because the root package names that branch. A scratch package on Linux with Swift 6.4.4 that also takes Hummingbird 2 proved these lines on 25 December 2026: with the mirrors its server builds, answers a request and finishes in order at SIGTERM. Without them SwiftPM gave no answer: it was still planning the build when it was stopped, so set them.
 
+On Apple platforms a mirror helps only where the package that takes the original declares version 27 too: SwiftPM refuses a package that depends on one with a higher minimum version than its own. Most libraries declare a lower one, and such a library needs a fork of its own before it can stand beside this one there. Linux has no such limit.
+
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27. The code for Windows is not checked here. There are no traits.
 
 The fork's own tests are in `Fork Tests`: the order of services that are added while the group runs, a group inside a group, a shutdown that crosses into rule.codes' async, a sequence whose base does not answer, and the signals the original's tests leave out.
