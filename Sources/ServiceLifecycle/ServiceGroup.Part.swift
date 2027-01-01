@@ -25,5 +25,5 @@ extension ServiceGroup {
 }
 
 extension ServiceGroup.Part {
-    var name: String { "\(configuration.service)" }
+    var name: String { configuration.serviceName }
 }

@@ -16,7 +16,7 @@
 
 extension ServiceGroup {
     enum State {
-        case initial(services: [ServiceGroupConfiguration.ServiceConfiguration])
+        case initial(services: [ServiceGroupConfiguration.ServiceConfiguration], isShutdownRequested: Bool)
         case running(requests: AsyncStream<Request>.Continuation)
         case finished
     }

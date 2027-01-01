@@ -32,14 +32,14 @@ public actor ServiceGroup: Service {
         precondition(configuration.logger.label != deprecatedLoggerLabel, "Please migrate to the new initializers")
         self.configuration = configuration
         logger = configuration.logger
-        state = .initial(services: configuration.services)
+        state = .initial(services: configuration.services, isShutdownRequested: false)
     }
 
     public init(
         services: [any Service],
         gracefulShutdownSignals: [UnixSignal] = [],
         cancellationSignals: [UnixSignal] = [],
-        logger: Logger
+        logger: Logger = .current
     ) {
         self.init(
             configuration: ServiceGroupConfiguration(
@@ -60,15 +60,19 @@ public actor ServiceGroup: Service {
         precondition(configuration.services.isEmpty, "Please migrate to the new initializers")
         self.configuration = configuration
         self.logger = logger
-        state = .initial(services: services.map { ServiceGroupConfiguration.ServiceConfiguration(service: $0) })
+        state = .initial(
+            services: services.map { ServiceGroupConfiguration.ServiceConfiguration(service: $0) },
+            isShutdownRequested: false
+        )
     }
 }
 
 extension ServiceGroup {
     public func addServiceUnlessShutdown(_ serviceConfiguration: ServiceGroupConfiguration.ServiceConfiguration) async {
         switch state {
-        case .initial(let services):
-            state = .initial(services: services + [serviceConfiguration])
+        case .initial(let services, let isShutdownRequested):
+            guard !isShutdownRequested else { return }
+            state = .initial(services: services + [serviceConfiguration], isShutdownRequested: false)
 
         case .running(let requests):
             requests.yield(.service(serviceConfiguration))
@@ -89,7 +93,7 @@ extension ServiceGroup {
 
     public func run(file: String = #filePath, line: Int = #line) async throws {
         switch state {
-        case .initial(let services):
+        case .initial(let services, let isShutdownRequested):
             guard !services.isEmpty else {
                 state = .finished
                 return
@@ -97,6 +101,7 @@ extension ServiceGroup {
             let (requests, continuation) = AsyncStream.makeStream(of: Request.self)
             state = .running(requests: continuation)
             defer { state = .finished }
+            if isShutdownRequested { continuation.yield(.gracefulShutdown) }
             try await run(services, until: requests)
 
         case .running:
@@ -107,10 +112,13 @@ extension ServiceGroup {
         }
     }
 
+    /// Triggers the graceful shutdown of all services.
+    ///
+    /// A request made before ``run()`` is kept: the group then starts its services and shuts them down.
     public func triggerGracefulShutdown() async {
         switch state {
-        case .initial:
-            state = .finished
+        case .initial(let services, _):
+            state = .initial(services: services, isShutdownRequested: true)
 
         case .running(let requests):
             requests.yield(.gracefulShutdown)

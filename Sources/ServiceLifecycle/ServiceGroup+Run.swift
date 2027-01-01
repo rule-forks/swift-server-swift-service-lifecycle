@@ -27,7 +27,7 @@ extension ServiceGroup {
             [
                 keys.gracefulShutdownSignalsKey: "\(configuration.gracefulShutdownSignals)",
                 keys.cancellationSignalsKey: "\(configuration.cancellationSignals)",
-                keys.servicesKey: "\(services.map(\.service))",
+                keys.servicesKey: "\(services.map(\.serviceName))",
             ]
         )
         let (result, timeout) = await withThrowingTaskGroup(of: Event.self) { group in
@@ -48,7 +48,7 @@ extension ServiceGroup {
                 }
             }
             for service in services {
-                debug("Starting service", [keys.serviceKey: "\(service.service)"])
+                debug("Starting service", [keys.serviceKey: "\(service.serviceName)"])
                 run.start(service)
             }
             run.group.addTask {
@@ -74,7 +74,7 @@ extension ServiceGroup {
         while let event = try await run.group.next() {
             switch event {
             case .request(.service(let service)):
-                debug("Starting added service", [keys.serviceKey: "\(service.service)"])
+                debug("Starting added service", [keys.serviceKey: "\(service.serviceName)"])
                 run.start(service)
                 run.listen()
 

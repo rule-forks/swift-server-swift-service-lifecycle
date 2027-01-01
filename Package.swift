@@ -51,15 +51,13 @@ let package = Package(
             dependencies: [
                 .target(name: "ServiceLifecycle"),
                 .target(name: "ServiceLifecycleTestKit"),
-            ],
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            ]
         ),
         .testTarget(
             name: "UnixSignalsTests",
             dependencies: [
                 .target(name: "UnixSignals")
-            ],
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            ]
         ),
         .testTarget(
             name: "ServiceLifecycle Fork Tests",
