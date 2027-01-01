@@ -88,10 +88,10 @@ extension ServiceGroup {
 
     @_disfavoredOverload
     public func run() async throws {
-        try await run(file: #filePath, line: #line)
+        try await run(file: #file, line: #line)
     }
 
-    public func run(file: String = #filePath, line: Int = #line) async throws {
+    public func run(file: String = #file, line: Int = #line) async throws {
         switch state {
         case .initial(let services, let isShutdownRequested):
             guard !services.isEmpty else {
@@ -112,9 +112,6 @@ extension ServiceGroup {
         }
     }
 
-    /// Triggers the graceful shutdown of all services.
-    ///
-    /// A request made before ``run()`` is kept: the group then starts its services and shuts them down.
     public func triggerGracefulShutdown() async {
         switch state {
         case .initial(let services, _):

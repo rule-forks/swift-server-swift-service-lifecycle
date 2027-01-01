@@ -69,7 +69,6 @@ public struct ServiceGroupConfiguration: Sendable {
         public var service: any Service
         public var successTerminationBehavior: TerminationBehavior
         public var failureTerminationBehavior: TerminationBehavior
-        /// The name of this service in log metadata and error messages.
         public var serviceName: String
 
         public init(
@@ -83,7 +82,6 @@ public struct ServiceGroupConfiguration: Sendable {
             self.serviceName = "\(service)"
         }
 
-        /// Makes a configuration whose service goes by `serviceName` in place of its description.
         public init(
             service: any Service,
             successTerminationBehavior: TerminationBehavior = .cancelGroup,

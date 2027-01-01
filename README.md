@@ -1,12 +1,12 @@
 # swift-server-swift-service-lifecycle
 
-A fork of [swift-server/swift-service-lifecycle](https://github.com/swift-server/swift-service-lifecycle) 2.9.1: its API over rule.codes' packages. Not affiliated with swift-server.
+A fork of [swift-server/swift-service-lifecycle](https://github.com/swift-server/swift-service-lifecycle) 2.13.0: its API over rule.codes' packages. Not affiliated with swift-server.
 
 The original is the work of swift-server, under the Apache 2.0 licence, and is available at the link above. Its code in this fork keeps that licence and its notice (`LICENSE-APACHE` and `NOTICE`). rule.codes' own code is under the AGPL 3.0 only, so the package as a whole is under the AGPL 3.0 (`LICENSE`), or under the [commercial licence](https://rule.codes/licence), which is not on sale yet.
 
-The API of [swift-service-lifecycle](https://github.com/swift-server/swift-service-lifecycle) 2.9.1, over rule.codes' [async](https://github.com/rule-codes/async), [kernel](https://github.com/rule-codes/kernel) and [lock](https://github.com/rule-codes/lock).
+The API of [swift-service-lifecycle](https://github.com/swift-server/swift-service-lifecycle) 2.13.0, over rule.codes' [async](https://github.com/rule-codes/async), [kernel](https://github.com/rule-codes/kernel) and [lock](https://github.com/rule-codes/lock).
 
-Code that is written against the original builds against this one when its manifest changes the lines below. The modules are still `ServiceLifecycle`, `ServiceLifecycleTestKit` and `UnixSignals`, and the original's own tests pass against it, unchanged.
+Code that is written against the original builds against this one when its manifest changes the lines below. The modules are still `ServiceLifecycle`, `ServiceLifecycleTestKit` and `UnixSignals`, and the original's own tests pass against it, unchanged, save two that read its internal Dispatch sources (see below).
 
 | The original's name | What gives it here |
 |---|---|
@@ -14,13 +14,13 @@ Code that is written against the original builds against this one when its manif
 | `cancelOnGracefulShutdown()` on an asynchronous sequence | `Async.Shutdown.Sequence` of rule.codes' async |
 | `UnixSignalsSequence` | `Kernel.Signal.Stream` of rule.codes' kernel. The original uses Dispatch. As there, a signal that was trapped once does not end the process later, and signals that come while nobody reads wait for the reader |
 | `UnixSignal` | The original's thirteen names, with the numbers of `Kernel.Signal.Number` |
-| `ServiceGroup`, `ServiceGroupConfiguration`, `ServiceGroupError`, `Service` | The original's code. `Service.Group` of rule.codes' [service](https://github.com/rule-codes/service) also finishes services in reverse order, but it has other rules: it reports a service that is late as an error, goes on when another service ends during a shutdown, and writes no log |
+| `ServiceGroup`, `ServiceGroupConfiguration`, `ServiceGroupError`, `Service`, `ClosureService` | The original's code. `Service.Group` of rule.codes' [service](https://github.com/rule-codes/service) also finishes services in reverse order, but it has other rules: it reports a service that is late as an error, goes on when another service ends during a shutdown, and writes no log |
 | `Logger` in the configuration of a group | The fork [swift-log](https://github.com/rule-forks/swift-log) |
 | swift-async-algorithms, which the original uses inside | not used |
 
 ```swift
 // The original
-.package(url: "https://github.com/swift-server/swift-service-lifecycle", from: "2.9.1")
+.package(url: "https://github.com/swift-server/swift-service-lifecycle", from: "2.13.0")
 .product(name: "ServiceLifecycle", package: "swift-service-lifecycle")
 
 // This fork
@@ -63,6 +63,7 @@ No rule.codes package depends on this one.
 ## What differs from swift-service-lifecycle
 
 - missing `ConcurrencyHelpers.*`: a target inside the original's package that no product offers: a lock and a box with a lock. rule.codes' lock takes its place.
+- compile `Tests/UnixSignalsTests/UnixSignalTests.swift`: its tests `testDispatchSourcesAreCancelledWhenSequenceIsReleased` and `testDispatchSourcesAreReleasedWhenInitIsCancelled` read the original's internal Dispatch sources, which this fork does not have, so the fork's copy leaves the two out. The check sets the original's whole file aside; its other tests run from the fork's copy.
 
 ## Notice
 

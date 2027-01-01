@@ -79,11 +79,11 @@ import Testing
         try await running
     }
 
-    @Test func `the error of a second run names the whole path of the caller's file`() async throws {
+    @Test func `the error of a second run names the caller's file by its module`() async throws {
         let group = ServiceGroup(services: [], logger: logger)
         try await group.run()
         let error = await #expect(throws: ServiceGroupError.self) { try await group.run() }
         #expect(error?.errorCode == .alreadyFinished)
-        #expect(error?.description.contains(#filePath) == true)
+        #expect(error?.description.contains(#fileID) == true)
     }
 }
