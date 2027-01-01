@@ -1,6 +1,7 @@
 import Async_Shutdown
 import Logging
 import ServiceLifecycle
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @Suite struct `ServiceGroup Tests` {
@@ -11,7 +12,7 @@ import Testing
 
     let logger = Logger(label: "group", factory: { _ in SwiftLogNoOpLogHandler() })
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `services added before a shutdown is triggered are started and finish in reverse order`() async throws {
         for _ in 0..<50 {
             let (events, event) = AsyncStream.makeStream(of: Int.self)
@@ -34,7 +35,7 @@ import Testing
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a shutdown reaches code that waits for a request of rule codes' async, and the other way round`() async throws {
         let (starts, started) = AsyncStream.makeStream(of: Void.self)
         let group = ServiceGroup(
@@ -58,7 +59,7 @@ import Testing
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a group in a group is asked by the outer one and does not see a request made around it`() async throws {
         let (starts, started) = AsyncStream.makeStream(of: Void.self)
         let inner = ServiceGroup(

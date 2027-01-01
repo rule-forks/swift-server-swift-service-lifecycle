@@ -1,4 +1,5 @@
 #if !os(Windows)
+    import Standard_Library_Extensions_Test_Support
     import Testing
     import UnixSignals
 
@@ -8,8 +9,8 @@
         import Glibc
     #endif
 
-    @Suite(.serialized) struct `UnixSignalsSequence Tests` {
-        @Test(.timeLimit(.minutes(1)))
+    @Suite struct `UnixSignalsSequence Tests` {
+        @Test(.hang)
         func `a trapped signal does not end the process after its sequence is gone`() async {
             for _ in 0..<3 {
                 let signals = await UnixSignalsSequence(trapping: .sigusr1)
@@ -24,7 +25,7 @@
             #expect(await iterator.next() == .sigusr2)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `signals of one number that come while nobody reads are not merged into one`() async {
             let unread = await UnixSignalsSequence(trapping: .sighup)
             let read = await UnixSignalsSequence(trapping: .sighup)
@@ -37,7 +38,7 @@
             for _ in 0..<2 { #expect(await iterator.next() == .sighup) }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `each signal has the number of the platform and its own name`() {
             let signals: [(UnixSignal, Int32, String)] = [
                 (.sigabrt, SIGABRT, "SIGABRT"), (.sigill, SIGILL, "SIGILL"), (.sigsegv, SIGSEGV, "SIGSEGV"),

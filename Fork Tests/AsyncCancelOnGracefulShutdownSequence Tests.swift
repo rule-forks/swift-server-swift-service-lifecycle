@@ -1,5 +1,6 @@
 import ServiceLifecycle
 import ServiceLifecycleTestKit
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @Suite struct `AsyncCancelOnGracefulShutdownSequence Tests` {
@@ -13,7 +14,7 @@ import Testing
         }
     }
 
-    @Test(.timeLimit(.minutes(1)), arguments: [true, false])
+    @Test(.hang, arguments: [true, false])
     func `a shutdown and a cancellation end the sequence while its base still waits`(_ isShutdown: Bool) async {
         let (answers, answer) = AsyncStream.makeStream(of: Int.self)
         let (starts, started) = AsyncStream.makeStream(of: Void.self)

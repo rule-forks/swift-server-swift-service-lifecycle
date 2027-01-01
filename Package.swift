@@ -20,6 +20,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/async", branch: "main"),
         .package(url: "https://github.com/rule-codes/kernel", branch: "main"),
         .package(url: "https://github.com/rule-codes/lock", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
         .package(url: "https://github.com/rule-forks/swift-log", branch: "main"),
     ],
     targets: [
@@ -68,6 +69,7 @@ let package = Package(
                 .target(name: "UnixSignals"),
                 .product(name: "Async Shutdown", package: "async"),
                 .product(name: "Logging", package: "swift-log"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             path: "Fork Tests"
         ),
